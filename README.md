@@ -1,77 +1,165 @@
-### Pulse Monitoring Proxmox con Docker Compose | Monitoriza tus servidores PROXMOX con Pulse en Docker
+# 📊 Pulse Monitoring Proxmox con Docker Compose: Monitoriza tus servidores PROXMOX con Pulse en Docker
 
-Este proyecto despliega [Pulse](https://github.com/rcourtman/pulse), una herramienta de monitorización ligera para clústeres Proxmox VE.
-Con Pulse podrás visualizar de manera centralizada el estado de tus nodos y máquinas virtuales.
-https://blogger.googleusercontent.com/img/a/AVvXsEh_BKBsziT01NveeegjcPKevw9YzcCFbMMkt3KI2FxC00knhn88ytBXC1Oomn5yv8lTGenWogpL7lrv6yKAYp20-UyKv-5smpiQlWgJtdZN1TNSvhKsgLTVAjYX4EGDoXEQujzrc3XKWb8Of3EzVCYzeM1HQMRn444UkGGGFtyXmXNOBgRLRQV2WqyJv5Y
+[![GitHub](https://img.shields.io/badge/GitHub-Repositorio-blue)](https://github.com/JLalib/pulse-monitoring-docker)
+[![Docker](https://img.shields.io/badge/Docker-Imagen-blue)](https://hub.docker.com/r/rcourtman/pulse)
+[![License](https://img.shields.io/badge/Licencia-MIT-green)](https://github.com/JLalib/pulse-monitoring-docker/blob/main/LICENSE)
 
-## 🚀 Requisitos
+## 📋 Descripción general
 
-- Docker
+Este proyecto despliega [Pulse](https://github.com/rcourtman/pulse), una herramienta de monitorización ligera y unificada para clústeres Proxmox VE y otras plataformas (Docker, Kubernetes, TrueNAS, vSphere). Con Pulse podrás visualizar de manera centralizada el estado de tus nodos, máquinas virtuales, contenedores y almacenamiento desde una interfaz web moderna y responsiva.
 
-- Docker Compose
+Pulse combina métricas, alertas inteligentes, patrullajes de salud automatizados y herramientas de investigación para ofrecer una solución de monitoring completa sin la complejidad de los stacks empresariales tradicionales.
 
-- Un host con acceso a tu clúster Proxmox VE
+## ✨ Características principales
 
-- Puerto libre 7655 para la interfaz web
+- **Monitoreo unificado**: Vista única de Proxmox, Docker, Kubernetes, TrueNAS y vSphere en un mismo workspace.
+- **Alertas inteligentes**: Umbrales adaptativos basados en histéresis que reducen falsos positivos y notifican vía Discord, Slack, Telegram, Email y más.
+- **Pulse Patrol**: Verificaciones de salud programadas (cada 10 minutos a 7 días) que detectan fallos silenciosos como trabajos de backup fallidos, pools de almacenamiento casi llenos o VMs en bucle de reinicio.
+- **Investigación y solución segura** (Pro/hosted Cloud): Análisis de causa raíz con aplicación opcional de remediación bajo políticas de seguridad y trazabilidad de auditoría.
+- **Asistente de chat BYOK**: Interactúa con tu infraestructura usando lenguaje natural y tu propio modelo de IA.
+- **Trae tu propio agente (MCP)**: Integra agentes personalizados como Claude Code o OpenCode mediante un servidor MCP expuesto por Pulse.
+- **Seguimiento de costos**: Monitoriza el uso y gastos por proveedor/modelo de IA.
+- **Descubrimiento automático**: Encuentra automáticamente nodos Proxmox en tu red.
+- **Historial de métricas persistente**: Almacenamiento configurable de métricas para análisis de tendencias.
+- **Vistas de recuperación**: Acceso al historial de backups, snapshots y tareas de replicación para cada plataforma soportada.
+- **Seguridad por diseño**: Credenciales cifradas en reposo, alcance estricto de API y agentes deshabilitación**: Acceso al historial de backups, snapshots y tareas de replicación para cada plataforma soportada.
+- **Seguridad por diseño**: Credenciales cifradas en reposo, alcance estricto de API y agentes deshabilitados por defecto.
+- **Actualizaciones con un clic**: Proceso sencillo para mantener tu instancia al día.
+- **SSO/OIDC/SAML**: Inicio de sesión único con múltiples proveedores.
+- **Acceso móvil remoto**: Acceso seguro desde clientes Pulse Mobile con cifrado de extremo a extremo.
 
-## 📂 Archivo compose.yml
+## 📋 Requisitos del sistema
 
-Ejemplo básico de configuración:
+- Docker y Docker Compose instalados
+- Un host con acceso a tu clúster Proxmox VE (u otras plataformas que desees monitorizar)
+- Puerto libre **7655** para acceder a la interfaz web (puede modificarse en el compose)
+- Aproximadamente 512 MB de RAM y 200 MB de espacio en disco para la aplicación (más espacio para almacenamiento de métricas y configuración según uso)
 
-## ▶️ Puesta en marcha
+## 🐳 Instalación
 
-- Crea una carpeta para tu despliegue:
+### Docker Compose (Método recomendado)
 
-- Guarda el archivo compose.yml en esa carpeta.
+1. Clona este repositorio o copia los archivos `docker-compose.yml` y `README.md` en un directorio dedicado:
+   ```bash
+   mkdir pulse-monitoring && cd pulse-monitoring
+   # Copia aquí el contenido del repositorio
+   ```
 
-- Levanta el servicio:
+2. Asegúrate de tener el siguiente `docker-compose.yml` (ya incluido en este repositorio):
+   ```yaml
+   version: '3'
+   services:
+     pulse:
+       image: rcourtman/pulse:latest
+       container_name: pulse
+       volumes:
+         - ./data:/data
+       ports:
+         - "7655:7655"
+       restart: unless-stopped
+   ```
 
-- Accede a la interfaz web:
+3. Inicia el servicio:
+   ```bash
+   docker compose up -d
+   ```
+
+4. Abre tu navegador y visita `http://tu-host:7655` para acceder a la interfaz web de Pulse.
 
 ## ⚙️ Configuración
 
-La primera vez que accedas, configura:
+La primera vez que accedas a la interfaz, Pulse te guiará para realizar la configuración inicial:
 
-- Los nodos Proxmox que quieras monitorizar.
+1. **Agregar fuentes de datos**: Configura los nodos Proxmox que deseas monitorizar (dirección IP o hostname, y credenciales de API token o usuario/contraseña).
+2. **Configurar notificaciones**: Define los canales donde deseas recibir alertas (Discord, Slack, Telegram, Email, etc.) y sus respectivos webhooks o credenciales.
+3. **Ajustar Patrol y Alertas**: Personaliza la frecuencia de las verificaciones de salud y los umbrales de alerta según tus necesidades.
+4. **Explorar funcionalidades adicionales**: Prueba el asistente de chat, el seguimiento de costos, las vistas de recuperación y más.
 
-- Usuarios/API tokens para la conexión.
+> **Nota Importante**: Toda la configuración (credenciales, fuentes de datos, preferencias de alertas, etc.) se almacena en el directorio `./data` (mapeado como volumen en el compose). Este directorio debe respaldarse periódicamente para evitar pérdida de configuración.
 
-Toda la configuración se guarda en ./data, por lo que persistirá tras reinicios o actualizaciones.
+## 🚀 Primeros pasos
 
-## 🔧 Gestión de contenedores
+1. Después de iniciar el contenedor, accede a `http://tu-host:7655`.
+2. Completa el asistente de configuración inicial para agregar tu primer nodo Proxmox.
+3. Explora el panel principal para ver el resumen de tu infraestructura.
+4. Navega a la sección **Patrol** para ver las verificaciones de salud programadas.
+5. Visita **Alertas** para configurar notificaciones según tus umbrales deseados.
+6. Prueba el **Asistente de chat** (si tienes una licencia Pro o configuraste un modelo externo) para consultar tu infraestructura en lenguaje natural.
 
-- Detener
+## 💡 Casos de uso
 
-- Reiniciar
+- **Monitoreo de homelabs y pequeñas infraestructuras**: Obtén visibilidad completa de tu entorno Proxmox y cargas de trabajo asociadas sin necesidad de agentes pesados.
+- **Monitoreo de entornos híbridos**: Supervisa simultáneamente servidores bare metal, máquinas virtuales, contenedores y almacenamiento desde una única interfaz.
+- **Detección proactiva de problemas**: Aprovecha Pulse Patrol para identificar situaciones como trabajos de backup fallidos, casi llenos de almacenamiento o VMs inestables antes de que afecten a los usuarios.
+- **Gestión centralizada de alertas**: Consolidar notificaciones de múltiples sistemas en canales de comunicación estándar para una respuesta rápida.
+- **Auditoría e investigación**: Utiliza las herramientas de investigación para analizar incidentes históricos y aplicar acciones correctivas verificadas.
+- **Optimización de costos**: Monitorea el consumo de recursos de IA y otros servicios para ajustar licencias y uso según sea necesario.
+- **Acceso remoto seguro**: Accede a tu panel de monitoreo desde fuera de tu red local mediante una VPN o un proxy inverso con autenticación fuerte.
 
-- Ver logs
+## 🔒 Acceso remoto seguro (opcional)
 
-## 📖 Recursos adicionales
+Si deseas acceder a Pulse desde fuera de tu red local de forma segura, se recomienda usar un proxy inverso como Caddy o Nginx para terminar TLS con un certificado gratuito de Let's Encrypt.
 
-- [Repositorio oficial de Pulse](https://github.com/rcourtman/pulse)
+### Ejemplo de Caddyfile
+```caddy
+pulse.tudominio.com {
+    reverse_proxy localhost:7655
+    encode gzip
+    header {
+        # Seguridad básica de headers HTTP
+        Strict-Transport-Security "max-age=31536000; includeSubDomains" ;
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "no-referrer-when-downgrade"
+    }
+}
+```
 
-- Documentación de Proxmox VE
+> **⚠️ Importante**: Asegúrate de que tu puerto 7655 no esté expuesto directamente a internet sin autenticación. El proxy inverso añade una capa de autenticación y cifrado TLS.
 
-- Docker Hub – rcourtman/pulse
+### Pasos para acceso remoto seguro
+1. Configura un dominio o subdominio que apunte a la IP pública de tu servidor.
+2. Instala y configura Caddy o Nginx con el ejemplo anterior (ajustando el dominio y la ruta).
+3. Obtén automáticamente un certificado de Let's Encrypt (Caddy lo hace automáticamente).
+4. Accede a `https://pulse.tudominio.com` para usar la interfaz de forma segura.
 
-👉 Con esta configuración tendrás un panel web ligero y persistente para monitorear tu clúster Proxmox desde cualquier navegador.
+## 🛠️ Gestión y mantenimiento
 
-### Entradas populares de este blog
+### Ver registros
+```bash
+docker compose logs -f pulse
+```
 
-### [Cómo Instalar y configurar SERVIDOR VPN WIREGUARD en MIKROTIK 🔐 #VPN #Wireguard #Mikrotik #RouterOS](https://genbyte.blogspot.com/2023/01/como-instalar-y-configurar-servidor-vpn.html)
+### Actualizar a la última versión
+```bash
+docker compose pull
+docker compose up -d
+```
 
-https://genbyte.blogspot.com/2023/01/como-instalar-y-configurar-servidor-vpn.html
+### Reiniciar servicios
+```bash
+docker compose restart
+```
 
-Wireguard en Mikrotik Breve Explicación de Wireguard ¿Qué es WireGuard VPN? WireGuard es un nuevo protocolo de VPN. No se trata de un software, sino de un conjunto de instrucciones que permite crear VPNs de forma muy sencilla. Ha sido desarrollada como una alternativa a IPsec, OpenVPN y similares VPNs, pero más rápida y sencilla de usar. En esencia, WireGuard está basado en ideas del protocolo IPsec. WireGuard es una VPN extremadamente simple, pero rápida y moderna que utiliza criptografía de última generación. Su objetivo es ser más rápido, más simple, y más versátil que IPSec, evitando al mismo tiempo el enorme dolor de cabeza (sobre todo en redes con NAT). Pretende ser considerablemente más eficaz que OpenVPN. WireGuard está diseñado como una VPN de propósito general para ejecutarse en interfaces embebidas, apto para muchas circunstancias diferentes. Se ejecuta sobre el protocolo UDP, por lo tanto es considerado un túnel de capa 3. ¿Cómo funciona Wireguard VPN? WireGuard es un proto...
+### Ver estado de salud
+```bash
+docker compose ps
+```
 
-### [Cómo instalar y configurar DSM SYNOLOGY 7.2.2 en PC | Guía completa, instalación, RAID 1, SMB](https://genbyte.blogspot.com/2024/12/como-instalar-y-configurar-dsm-synology.html)
+### Limpiar y comenzar desde cero
+> **Advertencia**: Este comando eliminará todos los contenedores, redes, volúmenes y datos almacenados (incluida la configuración y el historial de métricas).
+```bash
+docker compose down -v
+# Luego, si deseas comenzar de nuevo:
+docker compose up -d
+```
 
-https://genbyte.blogspot.com/2024/12/como-instalar-y-configurar-dsm-synology.html
+## 📝 Licencia
 
-Instalación y puesta en marcha de Synology DSM 7.2.2 en PC Vídeo ACTUALIZADO, NUEVA VERSIÓN DEL ARC LOADER:  https://youtu.be/LgghogL-UCA https://genbyte.blogspot.com/2025/08/como-convertir-pc-en-synlogy-con-6-tb.html ----- Proceso de instalación y puesta en marcha de sistema operativo DSM Synology versión 7.2.2 en un PC, concretamente un HP 800 G1 EliteDesk. El PC tendrá 3 discos SSD, uno de 120 GB para el S.O. DSM, y otros dos de 240GB cada en RAID 1 para los Datos. Los 3 dicos duros conectados al PC mediante cables SATA. Lo primero que necesitamos es descargar la imagen bootloader ARC, desde el siguiente repositorio de Gothub, también necesitamos Rufus, en este momento, es la versión 4.6. Imagen ARC:  https://github.com/AuxXxilium/arc Imagen usado en el vídeo 1.1.29:  https://github.com/AuxXxilium/arc/releases/tag/1.1.29 Rufus:  https://rufus.ie/es/ Después de descargar la imagen ARC.img, conectamos nuestro primer disco SSD de 120GB por cable o conector SATA-USB y...
+La configuración de Docker Compose, la documentación y los archivos adicionales proporcionados en este repositorio están bajo la [Licencia MIT](https://github.com/JLalib/pulse-monitoring-docker/blob/main/LICENSE).
 
-### [Cómo INSTALAR y CONFIGURAR OpenVPN en MIKROTIK. Guía completa paso a paso.](https://genbyte.blogspot.com/2024/10/como-instalar-y-configurar-openvpn-en.html)
+El software **Pulse** en sí mismo se distribuye bajo su propia licencia (consulta el [repositorio oficial](https://github.com/rcourtman/pulse) para detalles). Esta integración solo proporciona la forma de ejecutar Pulse mediante Docker Compose y no redistribuye el binario de Pulse.
 
-https://genbyte.blogspot.com/2024/10/como-instalar-y-configurar-openvpn-en.html
+---
 
-Cómo INSTALAR y CONFIGURAR OpenVPN en MIKROTIK. Guía completa paso a paso. Vídeo tutorial paso a paso en Youtube Desarrollo Ilustración: Diagrama RED Creación de Redes (Address) ----------------------------------------------- WAN 192.168.1.0/24 LAN 192.168.88.0/24 VPN 192.168.100.0/24 Creación del Rango VPN ------------------------ 192.168.100.1 - 192.168.100.100 Creación de los Certificados ------------------------------- Los certificados que vamos a crear a continuación tendrán una validez de 10 años; days-valid=3650 Crear certificado CA ---------------------- /certificate add name=CA-tpl country=\"\" state=\"\" locality=\"\" organization=\"\" unit=\"\" common-name=\"CA\" key-size=4096 days-valid=3650 key-usage=crl-sign,key-cert-sign /certificate sign CA-tpl ca-crl-host=127.0.0.1 name=\"CA\" Crear certificado Server -------------------------- /certificate add name=SERVER-tpl country=\"\" state=\"\" locality=...
+> ✨ **Nota**: Este repositorio contiene la configuración Docker y documentación extraída del tutorial de Genbyte: [Pulse Monitoring Proxmox con Docker Compose | Monitoriza tus servidores PROXMOX con Pulse en Docker](https://genbyte.blogspot.com/2025/09/pulse-monitoring-proxmox-con-docker.html)
